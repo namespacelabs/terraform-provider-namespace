@@ -30,3 +30,22 @@ jobs:
         run: |
           go generate ./...
           git diff --exit-code docs/
+
+  release-snapshot:
+    # Builds the release artifacts without signing or publishing them, to catch
+    # goreleaser configuration errors before a tag is pushed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --snapshot --clean --skip=sign,publish
