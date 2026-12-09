@@ -1,6 +1,9 @@
 # Provider binary built with `go build`.
 /terraform-provider-namespace
 
+# goreleaser output.
+/dist/
+
 # Terraform state and plugins from trying out examples.
 .terraform/
 .terraform.lock.hcl

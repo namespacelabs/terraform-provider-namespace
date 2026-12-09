@@ -15,9 +15,21 @@ for a configuration that ties both resources together.
 
 ## Installation
 
-The provider is not published to the Terraform Registry yet. To use it, build
-it from this repository and point Terraform at the binary with a development
-override (see [Development](#development)).
+The provider is published to the Terraform Registry as
+[`namespacelabs/namespace`](https://registry.terraform.io/providers/namespacelabs/namespace):
+
+```hcl
+terraform {
+  required_providers {
+    namespace = {
+      source = "namespacelabs/namespace"
+    }
+  }
+}
+```
+
+To try unreleased changes, build the provider from this repository instead
+(see [Development](#development)).
 
 ## Authentication
 
@@ -76,3 +88,11 @@ provider_installation {
 
 With a development override, skip `terraform init` and run `terraform plan`
 or `terraform apply` directly.
+
+## Releasing
+
+Push a semver tag (for example `git tag v0.1.0 && git push origin v0.1.0`). The
+[release workflow](.github/workflows/release.yml) builds the provider with
+goreleaser, signs the checksums with the GPG key in the `GPG_PRIVATE_KEY` and
+`PASSPHRASE` repository secrets, and creates a GitHub release. The Terraform
+Registry picks up new releases automatically.
