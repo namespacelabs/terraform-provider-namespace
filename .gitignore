@@ -1,0 +1,11 @@
+# Provider binary built with `go build`.
+/terraform-provider-namespace
+
+# Terraform state and plugins from trying out examples.
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+
+.idea/
+.DS_Store
