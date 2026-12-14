@@ -15,8 +15,10 @@ for a configuration that ties both resources together.
 
 ## Installation
 
-The provider is published to the Terraform Registry as
-[`namespacelabs/namespace`](https://registry.terraform.io/providers/namespacelabs/namespace):
+The provider is published as `namespacelabs/namespace` to both the
+[Terraform Registry](https://registry.terraform.io/providers/namespacelabs/namespace)
+and the [OpenTofu Registry](https://search.opentofu.org/provider/namespacelabs/namespace),
+so the same configuration works with `terraform` and `tofu`:
 
 ```hcl
 terraform {
@@ -75,7 +77,7 @@ go generate ./...    # Regenerate docs/ from the schema and examples/.
 To try a local build with Terraform, install the provider with `go install .`
 (it lands in `$(go env GOPATH)/bin`, or `$GOBIN` if set) and add a
 [development override](https://developer.hashicorp.com/terraform/cli/config/config-file#development-overrides-for-provider-developers)
-for that directory to `~/.terraformrc`:
+for that directory to `~/.terraformrc` (or `~/.tofurc` for OpenTofu):
 
 ```hcl
 provider_installation {
@@ -95,4 +97,5 @@ Push a semver tag (for example `git tag v0.1.0 && git push origin v0.1.0`). The
 [release workflow](.github/workflows/release.yml) builds the provider with
 goreleaser, signs the checksums with the GPG key in the `GPG_PRIVATE_KEY` and
 `PASSPHRASE` repository secrets, and creates a GitHub release. The Terraform
-Registry picks up new releases automatically.
+and OpenTofu registries pick up new releases automatically (OpenTofu can take
+up to an hour).
