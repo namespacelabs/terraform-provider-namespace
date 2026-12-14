@@ -10,7 +10,12 @@ permissions:
 
 jobs:
   test:
+    name: test (${{ matrix.cli }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cli: [terraform, tofu]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,13 +25,45 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - uses: hashicorp/setup-terraform@v3
+      - if: matrix.cli == 'terraform'
+        uses: hashicorp/setup-terraform@v3
         with:
           terraform_wrapper: false
 
+      - if: matrix.cli == 'tofu'
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_wrapper: false
+
+      - if: matrix.cli == 'tofu'
+        name: Point terraform-plugin-testing at tofu
+        run: |
+          echo "TF_ACC_TERRAFORM_PATH=$(which tofu)" >> "$GITHUB_ENV"
+          echo "TF_ACC_PROVIDER_HOST=registry.opentofu.org" >> "$GITHUB_ENV"
+
       - run: go test ./...
 
-      - name: Check that docs/ is up to date
+      - if: matrix.cli == 'terraform'
+        name: Check that docs/ is up to date
         run: |
           go generate ./...
           git diff --exit-code docs/
+
+  release-snapshot:
+    # Builds the release artifacts without signing or publishing them, to catch
+    # goreleaser configuration errors before a tag is pushed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --snapshot --clean --skip=sign,publish
